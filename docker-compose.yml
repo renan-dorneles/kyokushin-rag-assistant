@@ -1,0 +1,141 @@
+# ===========================================
+# Kyokushin RAG Assistant — docker-compose.yml
+# Serviços: Qdrant (vetorial), API (FastAPI), Frontend (Streamlit)
+# Rede isolada; Qdrant não expõe porta pública
+# ===========================================
+
+version: "3.9"
+
+services:
+  # -------------------------------------------
+  # Banco Vetorial — Qdrant
+  # -------------------------------------------
+  qdrant:
+    image: qdrant/qdrant:v1.11.3
+    container_name: kyokushin-qdrant
+    restart: unless-stopped
+    # Não expõe porta 6333 publicamente — apenas rede interna
+    # ports:
+    #   - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__HTTP_PORT=6333
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - kyokushin-net
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  # -------------------------------------------
+  # API Backend — FastAPI + SLM Local
+  # -------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Permite sobrescrever modelo no build
+      args:
+        MODEL_URL: ${MODEL_URL:-https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf}
+        MODEL_FILENAME: ${MODEL_FILENAME:-qwen2.5-3b-instruct-q4_k_m.gguf}
+    container_name: kyokushin-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_KEY=${API_KEY:-dev-secret-change-in-production}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - QDRANT_COLLECTION=kyokushin_kb
+      - EMBEDDING_MODEL=intfloat/multilingual-e5-small
+      - SPARSE_MODEL=Qdrant/bm25
+      - MODEL_PATH=/models/qwen2.5-3b-instruct-q4_k_m.gguf
+      - MODEL_N_CTX=4096
+      - MODEL_N_THREADS=4
+      - MODEL_N_GPU_LAYERS=0
+      - MODEL_TEMPERATURE=0.1
+      - MODEL_TOP_P=0.9
+      - MODEL_MAX_TOKENS=1024
+      - RAG_TOP_K=5
+      - RAG_SCORE_THRESHOLD=0.3
+      - RAG_HYBRID_ALPHA=0.5
+      - GOOGLE_SERVICE_ACCOUNT_PATH=/app/credentials.json
+      - GOOGLE_SHEETS_ID=${GOOGLE_SHEETS_ID:-}
+      - SHEET_NAME_TECHNIQUES=Techniques
+      - SHEET_NAME_RULES=Rules
+      - SHEET_NAME_IDO_GEIKO=IdoGeiko
+    volumes:
+      - ./credentials.json:/app/credentials.json:ro
+      - qdrant_storage:/app/qdrant_storage:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    networks:
+      - kyokushin-net
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          memory: 3G
+
+  # -------------------------------------------
+  # Frontend — Streamlit (protótipo validação)
+  # -------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kyokushin-frontend
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      - EXPO_PUBLIC_API_URL=http://api:8000
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    command: >
+      streamlit run frontend/streamlit_app.py
+      --server.port=8501
+      --server.address=0.0.0.0
+      --server.headless=true
+      --browser.gatherUsageStats=false
+    depends_on:
+      - api
+    networks:
+      - kyokushin-net
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+# -------------------------------------------
+# Volumes persistentes
+# -------------------------------------------
+volumes:
+  qdrant_storage:
+    driver: local
+
+# -------------------------------------------
+# Rede isolada (sem exposição externa desnecessária)
+# -------------------------------------------
+networks:
+  kyokushin-net:
+    driver: bridge
+    name: kyokushin-internal

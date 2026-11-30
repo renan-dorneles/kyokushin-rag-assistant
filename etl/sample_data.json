@@ -1,0 +1,182 @@
+{
+  "Techniques": [
+    {
+      "ID": "TEC-001",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Seiken Chudan Oi Tsuki (正拳中段追い突き) — Soco reto médio com avanço. Execução: partindo de Zenkutsu Dachi, avança com o pé traseiro mantendo a postura, projeta o quadril e estende o punho alvo (chudan) com rotação completa do antebraço no momento do impacto (kime). O punho oposto recolhe ao quadril (hikite). Base: Zenkutsu Dachi. Pontos de atenção: não levantar o calcanhar traseiro antes do kime; manter ombro relaxado até o momento do impacto; alinhar punho, cotovelo e ombro.",
+      "Nome_Japones": "Seiken Chudan Oi Tsuki",
+      "Nome_Portugues": "Soco Reto Médio com Avanço",
+      "Categoria": "Tsuki",
+      "Base": "Zenkutsu Dachi",
+      "Nivel": "Kihon",
+      "Pontos_Atencao": "Quadril inicia o movimento; kime no impacto; hikite ativo",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    },
+    {
+      "ID": "TEC-002",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Gedan Barai (下段払い) — Bloqueio baixo varrido. Execução: partindo de posição natural (Heiko Dachi) ou Zenkutsu Dachi, o braço bloqueador descreve arco descendente do lado oposto da cabeça até a altura da coxa, com rotação do antebraço (palma para baixo no final). O braço oposto recolhe ao quadril (hikite). Base: Zenkutsu Dachi ou Heiko Dachi. Aplicação: defesa contra chutes baixos (Mae Geri, Gedan Mawashi Geri) ou ataques ao baixo ventre.",
+      "Nome_Japones": "Gedan Barai",
+      "Nome_Portugues": "Bloqueio Baixo Varrido",
+      "Categoria": "Uke",
+      "Base": "Zenkutsu Dachi",
+      "Nivel": "Kihon",
+      "Pontos_Atencao": "Cotovelo próximo ao corpo no preparo; rotação completa do antebraço; finalização na linha central da coxa",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    },
+    {
+      "ID": "TEC-003",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Mae Geri Keage (前蹴り蹴上げ) — Chute frontal ascendente (snapping). Execução: eleva o joelho alinhado ao quadril (chamber), estende a perna projetando o koshi (quadril) para frente, golpeia com a bola do pé (josokutei) ou peito do pé (sokuto) conforme alvo, recolhe rápido (hiki ashi). Base: Heiko Dachi ou Zenkutsu Dachi. Alvos: chudan (plexo solar) ou gedan (virilha/joelho). Diferença para Mae Geri Kekomi: keage é 'snap' (chicote), kekomi é 'thrust' (empurrão).",
+      "Nome_Japones": "Mae Geri Keage",
+      "Nome_Portugues": "Chute Frontal Ascendente (Snap)",
+      "Categoria": "Geri",
+      "Base": "Heiko Dachi / Zenkutsu Dachi",
+      "Nivel": "Kihon",
+      "Pontos_Atencao": "Chamber alto; quadril projeta; recolhimento imediato; não travar joelho",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    },
+    {
+      "ID": "TEC-004",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Mawashi Geri (回し蹴り) — Chute circular. Execução: pivota o pé de apoio 180° (calcanhar apontando para o alvo), eleva joelho lateralmente (chamber), roda o quadril e estende a perna golpeando com a tibia (sune) ou peito do pé (sokuto) na altura alvo (gedan, chudan, jodan). Recolhe controlado. Base: Heiko Dachi. Variações: Gedan Mawashi Geri (baixo - alvo coxa/joelho), Chudan Mawashi Geri (médio - costelas), Jodan Mawashi Geri (alto - cabeça).",
+      "Nome_Japones": "Mawashi Geri",
+      "Nome_Portugues": "Chute Circular",
+      "Categoria": "Geri",
+      "Base": "Heiko Dachi",
+      "Nivel": "Kihon",
+      "Pontos_Atencao": "Pivô completo do pé de apoio; quadril gira antes da perna; impacto com tibia/peito do pé; não 'chutar' com joelho travado",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    },
+    {
+      "ID": "TEC-005",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Yoko Geri Kekomi (横蹴り蹴込み) — Chute lateral de empurrão (thrust). Execução: vira o corpo lateralmente, eleva joelho ao peito (chamber) com pé flexionado (sokuto), projeta quadril e estende perna lateralmente golpeando com a lâmina do pé (sokuto). Mantém tronco ereto, olhar no alvo. Recolhe dobrando joelho (hiki ashi). Base: Heiko Dachi → Kiba Dachi transição. Alvos: chudan (costelas/flanco) ou gedan (joelho/coxa).",
+      "Nome_Japones": "Yoko Geri Kekomi",
+      "Nome_Portugues": "Chute Lateral de Empurrão",
+      "Categoria": "Geri",
+      "Base": "Kiba Dachi",
+      "Nivel": "Intermediario",
+      "Pontos_Atencao": "Pé de apoio gira 180°; quadril projeta lateralmente; impacto com sokuto; recolhimento rápido",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    },
+    {
+      "ID": "TEC-006",
+      "Status": "Pendente",
+      "Descricao_Tecnica": "Ushiro Geri (後ろ蹴り) — Chute traseiro. Execução: vira o corpo 180° olhando por cima do ombro, eleva joelho ao peito, projeta quadril para trás estendendo a perna com impacto de calcanhar (kakato). Recolhe e retorna à base. Base: transição Heiko/Kiba. Nota: técnica avançada, requer controle de equilíbrio e visão periférica.",
+      "Nome_Japones": "Ushiro Geri",
+      "Nome_Portugues": "Chute Traseiro",
+      "Categoria": "Geri",
+      "Base": "Kiba Dachi",
+      "Nivel": "Avancado",
+      "Pontos_Atencao": "Olhar no alvo antes de girar; equilíbrio no pé de apoio; impacto com calcanhar",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon Avancado"
+    },
+    {
+      "ID": "TEC-007",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Zenkutsu Dachi (前屈立ち) — Base frontal longa. Pés: distância de 1.5 a 2 ombros (comprimento), largura de 1 ombro. Pé frontal apontado para frente, pé traseiro 45° para fora. Joelho frontal flexionado sobre o tornozelo (não passa da ponta do pé), perna traseira estendida (não travada). Quadril quadrado para frente (shomen). Peso 60-70% na perna frontal. Uso: base principal para Oi Tsuki, Gyaku Tsuki, Gedan Barai, Age Uke.",
+      "Nome_Japones": "Zenkutsu Dachi",
+      "Nome_Portugues": "Base Frontal Longa",
+      "Categoria": "Dachi",
+      "Base": "N/A",
+      "Nivel": "Kihon",
+      "Pontos_Atencao": "Joelho frontal não passa do pé; quadril shomen; calcanhar traseiro no chão",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    },
+    {
+      "ID": "TEC-008",
+      "Status": "Aprovado",
+      "Descricao_Tecnica": "Kiba Dachi (騎馬立ち) — Base de cavaleiro (cavalo). Pés: paralelos, distância 1.5 a 2 ombros, apontados para frente. Joelhos flexionados empurrados para fora (abertura de quadril), coxas paralelas ao chão (ideal). Tronco ereto, quadril encaixado (koshi), queixo recolhido. Peso distribuído 50/50. Uso: base para Yoko Geri, treino de condicionamento (Kiba Dachi hold), deslocamentos laterais (Yori Ashi).",
+      "Nome_Japones": "Kiba Dachi",
+      "Nome_Portugues": "Base de Cavaleiro",
+      "Categoria": "Dachi",
+      "Base": "N/A",
+      "Nivel": "Kihon",
+      "Pontos_Atencao": "Joelhos para fora; quadril encaixado; pés paralelos; não inclinar tronco",
+      "Fonte": "Syllabus Oficial Kyokushin Brasil - Kihon"
+    }
+  ],
+  "Rules": [
+    {
+      "ID": "RUL-001",
+      "Status": "Aprovado",
+      "Descricao_Regra": "Ippon (一本) — Ponto cheio, encerra a luta. Concedido por: 1) Técnica de chute (Geri) ou soco (Tsuki) executada com boa forma, atitude vigorosa, consciência (zanshin), timing correto e distância apropriada, que atinja área válida com controle. 2) Duas Waza-ari equivalem a Ippon. 3) Adversário incapacitado por mais de 3 segundos (knockdown). 4) Adversário desiste (Maitta). Áreas válidas: cabeça (face, lateral), tronco (peito, abdômen, costas), pernas (coxas - apenas chutes).",
+      "Categoria_Regra": "Pontuacao",
+      "Subcategoria": "Ippon",
+      "Detalhamento": "Técnica decisiva com todos critérios: forma, vigor, zanshin, timing, distância, controle, área válida",
+      "Referencia_Oficial": "Regulamento WKF / Kyokushin Brasil - Shiai Rules Art. 15"
+    },
+    {
+      "ID": "RUL-002",
+      "Status": "Aprovado",
+      "Descricao_Regra": "Waza-ari (技あり) — Meio ponto. Concedido por técnica quase perfeita que falha em um critério menor para Ippon (ex: zanshin breve, distância ligeiramente longa, controle imperfeito). Duas Waza-ari = Ippon (Nihon). Não encerra a luta a menos que seja a segunda (Nihon = Ippon).",
+      "Categoria_Regra": "Pontuacao",
+      "Subcategoria": "Waza-ari",
+      "Detalhamento": "Técnica válida com pequena imperfeição; duas = Ippon",
+      "Referencia_Oficial": "Regulamento WKF / Kyokushin Brasil - Shiai Rules Art. 16"
+    },
+    {
+      "ID": "RUL-003",
+      "Status": "Aprovado",
+      "Descricao_Regra": "Hansoku (反則) — Falta grave. Tipos: 1) Contato excessivo/incontrolado na face (Jodan Tsuki proibido em Kyokushin shiai padrão). 2) Ataques à virilha (Kin Geri). 3) Cabeçada (Zutsuki). 4) Mordida, arranhão, puxão de cabelo. 5) Atacar adversário caído. 6) Sair da área intencionalmente (Jogai). 7) Conduta antidesportiva. Penalidades: Chukoku (advertência), Keikoku (penalidade leve - Waza-ari ao oponente), Hansoku-chui (penalidade grave - Waza-ari), Hansoku (desclassificação - Ippon ao oponente).",
+      "Categoria_Regra": "Falta",
+      "Subcategoria": "Hansoku",
+      "Detalhamento": "Faltas graves com penalidades escalonadas: Chukoku → Keikoku → Hansoku-chui → Hansoku",
+      "Referencia_Oficial": "Regulamento WKF / Kyokushin Brasil - Shiai Rules Art. 18-20"
+    },
+    {
+      "ID": "RUL-004",
+      "Status": "Aprovado",
+      "Descricao_Regra": "Jogai (出外) — Sair da área de combate. Área: 8x8 metros (tatami) com área de segurança de 1m. Jogai ocorre quando qualquer parte do corpo toca fora da área. Não é falta se empurrado pelo oponente. Penalidade: primeira vez = advertência verbal; reincidência = Keikoku (Waza-ari ao oponente). O atleta deve retornar imediatamente ao centro.",
+      "Categoria_Regra": "Falta",
+      "Subcategoria": "Jogai",
+      "Detalhamento": "Saída da área 8x8m; escalonamento: advertência → Keikoku",
+      "Referencia_Oficial": "Regulamento WKF / Kyokushin Brasil - Shiai Rules Art. 21"
+    },
+    {
+      "ID": "RUL-005",
+      "Status": "Aprovado",
+      "Descricao_Regra": "Tempo de luta (Shiai Jikan) — Duração padrão: 3 minutos (senior masculino), 2 minutos (senior feminino/junior). Tempo parado (Jikan) para: atendimento médico, ajuste de dogi/equipamento, consulta aos juízes de canto (Hantei). Prorrogação (Encho-sen): 1 ou 2 minutos se empate. Decisão final (Hantei): 5 juízes (1 central + 4 cantos) votam por bandeiras.",
+      "Categoria_Regra": "Tempo",
+      "Subcategoria": "Duracao",
+      "Detalhamento": "3 min (M) / 2 min (F/Jr); Encho-sen 1-2 min; Hantei por 5 juízes",
+      "Referencia_Oficial": "Regulamento WKF / Kyokushin Brasil - Shiai Rules Art. 10-12"
+    }
+  ],
+  "IdoGeiko": [
+    {
+      "ID": "IDO-001",
+      "Status": "Aprovado",
+      "Sequencia_Completa": "Ido Geiko Sono Ichi (移動稽古其の一) — Deslocamento Básico 1. Sequência: 1) Zenkutsu Dachi + Seiken Chudan Oi Tsuki (avança) 2) Zenkutsu Dachi + Gyaku Tsuki (avança) 3) Zenkutsu Dachi + Seiken Chudan Oi Tsuki (avança) 4) Kiba Dachi + Yoko Geri Kekomi (lateral) 5) Zenkutsu Dachi + Mae Geri Keage (avança) 6) Zenkutsu Dachi + Mawashi Geri (avança) 7) Retrocede: Zenkutsu Dachi + Gedan Barai (recua) x3. Total: 10 passos (5 avanços, 1 lateral, 4 recuos). Finalidade: Kihon - coordenação base + técnica + deslocamento linear.",
+      "Numero_Ido": 1,
+      "Nome_Sequencia": "Ido Geiko Sono Ichi",
+      "Tecnicas_Incluidas": "Seiken Chudan Oi Tsuki; Gyaku Tsuki; Yoko Geri Kekomi; Mae Geri Keage; Mawashi Geri; Gedan Barai",
+      "Deslocamentos": "Mae (avanço); Yoko (lateral); Ushiro (recuo)",
+      "Finalidade": "Kihon",
+      "Nivel": "Basico"
+    },
+    {
+      "ID": "IDO-002",
+      "Status": "Aprovado",
+      "Sequencia_Completa": "Ido Geiko Sono Ni (移動稽古其の二) — Deslocamento Básico 2. Sequência: 1) Zenkutsu Dachi + Age Uke (avança) 2) Zenkutsu Dachi + Gyaku Tsuki (avança) 3) Kokutsu Dachi + Shuto Uke (recua) 4) Zenkutsu Dachi + Mae Geri Kekomi (avança) 5) Kiba Dachi + Mawashi Geri (lateral) 6) Zenkutsu Dachi + Ushiro Geri (recua/gira) 7) Neko Ashi Dachi + Kake Uke (avança) 8) Retorno: Yori Ashi + Gyaku Tsuki x2. Total: 12 movimentos. Finalidade: Kihon + transição de bases + técnicas de mão aberta.",
+      "Numero_Ido": 2,
+      "Nome_Sequencia": "Ido Geiko Sono Ni",
+      "Tecnicas_Incluidas": "Age Uke; Gyaku Tsuki; Shuto Uke; Mae Geri Kekomi; Mawashi Geri; Ushiro Geri; Kake Uke",
+      "Deslocamentos": "Mae; Ushiro; Yoko; Yori Ashi; Tenkan (giro)",
+      "Finalidade": "Kihon",
+      "Nivel": "Intermediario"
+    },
+    {
+      "ID": "IDO-003",
+      "Status": "Pendente",
+      "Sequencia_Completa": "Ido Geiko Sono San (移動稽古其の三) — Deslocamento Avançado. Sequência combinando técnicas de mão e pé em fluxo contínuo (renraku waza), com mudanças de ritmo (kiai points) e deslocamentos multidirecionais (45°, 90°, 180°). Inclui: Fumikomi + Tsuki, Hiza Geri + Mawashi, Uchi Uke + Gyaku, Deslocamento em cruz (Juji Ashi). Finalidade: Combate - timing, distância, transição ofensiva/defensiva.",
+      "Numero_Ido": 3,
+      "Nome_Sequencia": "Ido Geiko Sono San",
+      "Tecnicas_Incluidas": "Fumikomi; Hiza Geri; Uchi Uke; renraku waza variados",
+      "Deslocamentos": "Mae; Ushiro; Yoko; Naname (45°); Tenkan (180°); Juji Ashi",
+      "Finalidade": "Combate",
+      "Nivel": "Avancado"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# ===========================================
+# Kyokushin RAG Assistant — requirements.txt
+# Versões fixadas para reprodutibilidade (ARM64/AMD64 compatíveis)
+# ===========================================
+
+# --- Core API ---
+fastapi==0.112.0
+uvicorn[standard]==0.30.6
+pydantic==2.8.2
+pydantic-settings==2.3.4
+python-dotenv==1.0.1
+
+# --- Qdrant & Embeddings ---
+qdrant-client==1.11.1
+fastembed==0.4.1
+
+# --- SLM Local (llama.cpp Python bindings) ---
+llama-cpp-python==0.2.90
+
+# --- Google Sheets ETL ---
+gspread==6.1.1
+google-auth==2.33.0
+
+# --- Utilidades ---
+httpx==0.27.2
+tenacity==8.2.3
+orjson==3.10.9
+pyyaml==6.0.1
+
+# --- Testes ---
+pytest==8.3.2
+pytest-asyncio==0.23.7
+pytest-mock==3.14.0
+httpx==0.27.2
+
+# --- Frontend Streamlit ---
+streamlit==1.38.0
+
+# --- Tipagem / Qualidade (dev) ---
+# types-requests==2.31.0.20240614
+# types-pyyaml==6.0.12.12

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kyokushin RAG Assistant — Apresentação Técnica</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --bg-elevated: #1e293b;
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --accent: #f97316;
+  --accent-soft: #fed7aa;
+  --border: #334155;
+  --card: #1e293b;
+  --code-bg: #0b1220;
+  --success: #22c55e;
+  --warning: #fbbf24;
+  --focus: #38bdf8;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --space: 1.5rem;
+  --space-lg: 2.5rem;
+  --slide-w: 1280px;
+  --slide-h: 720px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f8fafc;
+    --bg-elevated: #ffffff;
+    --fg: #0f172a;
+    --fg-muted: #475569;
+    --accent: #ea580c;
+    --accent-soft: #ffedd5;
+    --border: #e2e8f0;
+    --card: #ffffff;
+    --code-bg: #1e293b;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif; }
+
+.slide-container {
+  width: var(--slide-w);
+  height: var(--slide-h);
+  margin: 0 auto;
+  transform-origin: top center;
+  background: var(--bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-lg);
+  display: none;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--space);
+  position: absolute;
+  top: 0; left: 0;
+}
+
+.slide.active { display: flex; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+h1 { font-size: 2.75rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+h2 { font-size: 2rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+h3 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+p, li { font-size: 1.125rem; line-height: 1.65; color: var(--fg-muted); max-width: 75ch; }
+strong { color: var(--fg); }
+
+.accent-text { color: var(--accent); }
+.muted { color: var(--fg-muted); font-size: 1rem; }
+.code { font-family: "JetBrains Mono", "Fira Code", monospace; background: var(--code-bg); padding: 0.15em 0.45em; border-radius: 4px; font-size: 0.95em; color: var(--accent-soft); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space); width: 100%; align-items: start; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space); width: 100%; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card h4 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--accent); }
+.card p { font-size: 0.95rem; margin: 0; }
+
+.badge { display: inline-block; background: var(--accent-soft); color: var(--accent); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-right: 0.5rem; margin-bottom: 0.5rem; }
+.badge-secondary { background: var(--border); color: var(--fg-muted); }
+
+.kv { display: flex; gap: 1rem; font-size: 1rem; flex-wrap: wrap; }
+.kv dt { color: var(--fg-muted); font-weight: 500; }
+.kv dd { color: var(--fg); font-weight: 600; }
+
+.flow { display: flex; flex-direction: column; gap: 0.75rem; }
+.flow-item { display: flex; gap: 1rem; align-items: flex-start; padding: 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.flow-num { flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; }
+.flow-text strong { display: block; margin-bottom: 0.25rem; }
+
+.arch-box { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+.arch-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.arch-node { flex: 1; min-width: 140px; padding: 0.75rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); text-align: center; font-size: 0.9rem; position: relative; }
+.arch-node.ingest { border-color: var(--accent); background: rgba(249,115,22,0.1); }
+.arch-node.store { border-color: var(--success); background: rgba(34,197,94,0.1); }
+.arch-node.query { border-color: var(--focus); background: rgba(56,189,248,0.1); }
+.arch-arrow { color: var(--fg-muted); font-size: 1.5rem; display: flex; align-items: center; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; width: 100%; }
+.metric { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-align: center; }
+.metric-value { font-size: 2.5rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.metric-label { font-size: 0.85rem; color: var(--fg-muted); margin-top: 0.5rem; }
+
+.footer { position: absolute; bottom: 1.5rem; left: var(--space-lg); right: var(--space-lg); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--fg-muted); border-top: 1px solid var(--border); padding-top: 1rem; }
+.slide-num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fg); }
+
+.nav-hint { position: fixed; bottom: 1rem; right: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--fg-muted); z-index: 100; }
+.nav-hint kbd { background: var(--code-bg); padding: 0.1rem 0.4rem; border-radius: 4px; margin: 0 0.2rem; }
+
+.toc { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
+.toc-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: all 0.2s; cursor: pointer; }
+.toc-item:hover { border-color: var(--accent); background: rgba(249,115,22,0.05); }
+.toc-num { flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+@media (max-width: 1360px) {
+  .slide-container { transform: scale(0.85); }
+}
+@media (max-width: 1100px) {
+  .slide-container { transform: scale(0.7); }
+}
+@media (max-width: 900px) {
+  .slide-container { transform: scale(0.55); }
+}
+
+@media print {
+  .nav-hint { display: none; }
+  .slide-container { transform: none !important; width: 100%; height: auto; page-break-after: always; }
+  .slide { position: relative; page-break-after: always; height: auto; min-height: var(--slide-h); }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="slide-container" id="slides">
+  <!-- SLIDE 1: Title -->
+  <section class="slide active" data-slide="1">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:1.5rem;">
+      <span class="badge">MBA em IA Generativa e LLM — Projeto Capstone</span>
+      <h1>Kyokushin RAG Assistant</h1>
+      <p style="font-size:1.35rem; max-width:50ch; color:var(--fg);">
+        Assistente técnico especialista em Karatê Kyokushin baseado em <strong>RAG híbrido (dense + sparse BM25)</strong> com <strong>SLM local (GGUF)</strong> — zero custo de API, zero alucinação, governança via Google Sheets.
+      </p>
+      <div class="kv" style="margin-top:1rem;">
+        <dl><dt>Arquitetura</dt><dd>FastAPI + Qdrant + FastEmbed + llama.cpp</dd></dl>
+        <dl><dt>Infra</dt><dd>Docker (ARM64/AMD64) → Oracle Cloud Always Free</dd></dl>
+        <dl><dt>Governança</dt><dd>Google Sheets (status="Aprovado") → ETL cron → Qdrant</dd></dl>
+      </div>
+    </div>
+    <div class="footer"><span>Kyokushin RAG Assistant</span><span class="slide-num">1 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 2: Problema -->
+  <section class="slide" data-slide="2">
+    <h2>Problema: Precisão Técnica em Domínio Fechado</h2>
+    <div class="two-col">
+      <div>
+        <h3>Por que LLMs genéricos falham no Kyokushin?</h3>
+        <ul style="margin-top:1rem; gap:0.75rem; display:flex; flex-direction:column;">
+          <li><strong>Alucinação de terminologia:</strong> Inventam golpes (ex: "Uraken Mawashi Geri"), erram Romaji (<em>Seiken Chudan Oi Tsuki</em> → "Seiken Chudan Oi Zuki")</li>
+          <li><strong>Mistura de estilos:</strong> Confundem regras WKF/Shotokan/Kyokushin (ex: Jodan Tsuki no rosto é permitido no Shotokan, <strong>proibido no Kyokushin</strong>)</li>
+          <li><strong>Sem base oficial:</strong> Não conhecem o syllabus homologado pela organização brasileira</li>
+          <li><strong>Atualização anual:</strong> Regras mudam; instrutores precisam editar sem tocar em código/banco</li>
+        </ul>
+      </div>
+      <div class="card" style="height:fit-content;">
+        <h4>Requisitos Não-Negociáveis</h4>
+        <ul style="margin-top:0.75rem; gap:0.5rem; display:flex; flex-direction:column; font-size:1rem;">
+          <li>🟢 <strong>Zero alucinação</strong> — responde só com base no contexto RAG</li>
+          <li>🟢 <strong>Terminologia oficial</strong> — Romaji exato + explicação em PT</li>
+          <li>🟢 <strong>Governança desacoplada</strong> — Google Sheets como source of truth</li>
+          <li>🟢 <strong>Auditoria total</strong> — fontes citadas em toda resposta</li>
+          <li>🟢 <strong>Custo zero em produção</strong> — SLM local na VM Oracle (ARM64)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>Problema & Requisitos</span><span class="slide-num">2 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 3: Arquitetura Geral -->
+  <section class="slide" data-slide="3">
+    <h2>Arquitetura End-to-End</h2>
+    <div class="arch-box">
+      <div class="arch-row">
+        <div class="arch-node ingest"><strong>Google Sheets</strong><br><span class="muted">Source of Truth<br>(status="Aprovado")</span></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node ingest"><strong>ETL Pipeline</strong><br><span class="muted">sync_sheets.py (cron)<br>Filtro + Formatação</span></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node ingest"><strong>FastEmbed (CPU)</strong><br><span class="muted">multilingual-e5-small<br>+ BM25 sparse</span></div>
+      </div>
+      <div class="arch-row" style="justify-content:center; margin-top:1rem;">
+        <span class="arch-arrow" style="transform:rotate(90deg);">→</span>
+      </div>
+      <div class="arch-row">
+        <div class="arch-node store"><strong>Qdrant</strong><br><span class="muted">Coleção kyokushin_kb<br>Dense + Sparse vectors<br>Hybrid search (RRF)</span></div>
+        <span class="arch-arrow">←→</span>
+        <div class="arch-node query"><strong>FastAPI</strong><br><span class="muted">/health, /api/v1/chat<br>X-API-Key auth</span></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node query"><strong>SLM Local</strong><br><span class="muted">llama-cpp-python<br>Qwen2.5-3B-Q4_K_M<br>System Prompt rígido</span></div>
+      </div>
+      <div class="arch-row" style="justify-content:center; margin-top:1rem;">
+        <span class="arch-arrow" style="transform:rotate(90deg);">→</span>
+      </div>
+      <div class="arch-row">
+        <div class="arch-node query"><strong>Streamlit</strong><br><span class="muted">UI validação faixas-pretas<br>Resposta + Fontes (auditoria)</span></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node query"><strong>karatec.org</strong><br><span class="muted">Integração futura (Fase 2)<br>STT/TTS + filtro fonético</span></div>
+      </div>
+    </div>
+    <div class="footer"><span>Arquitetura — Fluxo A (Offline/ETL) + Fluxo B (Online/API)</span><span class="slide-num">3 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 4: Stack Tecnológica -->
+  <section class="slide" data-slide="4">
+    <h2>Stack Tecnológica — Decisões Justificadas</h2>
+    <div class="three-col">
+      <div class="card">
+        <h4>Backend & API</h4>
+        <p><strong>FastAPI + Pydantic v2 + Uvicorn</strong><br>Async nativo, validação estrita, OpenAPI automático. Ideal para container leve.</p>
+      </div>
+      <div class="card">
+        <h4>Banco Vetorial</h4>
+        <p><strong>Qdrant (Docker)</strong><br>Rust, leve, busca híbrida nativa (dense+sparse em 1 query), persistência em volume.</p>
+      </div>
+      <div class="card">
+        <h4>Embeddings & Busca</h4>
+        <p><strong>FastEmbed</strong><br><code>intfloat/multilingual-e5-small</code> (384d, multilíngue PT/JA) + <code>Qdrant/bm25</code> (lexical exato). ONNX CPU, sem PyTorch.</p>
+      </div>
+      <div class="card">
+        <h4>Inferência (SLM)</h4>
+        <p><strong>llama-cpp-python + GGUF</strong><br><code>Qwen2.5-3B-Instruct-Q4_K_M</code> (~2.2GB). 100% CPU ARM64/AMD64. Zero API cost. Latência previsível.</p>
+      </div>
+      <div class="card">
+        <h4>Governança</h4>
+        <p><strong>Google Sheets + gspread</strong><br>Interface familiar para instrutores. Filtro estrito <code>status=="Aprovado"</code>. Service Account.</p>
+      </div>
+      <div class="card">
+        <h4>ETL & Sync</h4>
+        <p><strong>sync_sheets.py (cron)</strong><br>Upsert por ID único + delete de não-aprovados. Modo <code>--local-sample</code> (dev) / <code>--google-sheets</code> (prod).</p>
+      </div>
+      <div class="card">
+        <h4>Frontend (Fase 1)</h4>
+        <p><strong>Streamlit</strong><br>Protótipo rápido para validação técnica. Exibe resposta + fontes recuperadas (auditoria).</p>
+      </div>
+      <div class="card">
+        <h4>Infra Alvo</h4>
+        <p><strong>Docker Compose (ARM64/AMD64)</strong><br>Oracle Cloud Always Free (Ampere A1). Qdrant rede interna. Multi-stage build com download do modelo.</p>
+      </div>
+      <div class="card" style="grid-column:span 3;">
+        <h4>Fase 2 (Estrutura Preparada)</h4>
+        <p><code>app/voice_service.py</code> — Interfaces <code>STTEngine</code>, <code>TTSEngine</code>, <code>PhoneticFilter</code> para normalizar termos ouvidos (ex: "seiken chudan oi zuki" → <em>Seiken Chudan Oi Tsuki</em>).</p>
+      </div>
+    </div>
+    <div class="footer"><span>Stack — Todas imagens compatíveis linux/arm64</span><span class="slide-num">4 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 5: Busca Híbrida -->
+  <section class="slide" data-slide="5">
+    <h2>Busca Híbrida: Dense + Sparse BM25 (Qdrant Native)</h2>
+    <div class="two-col">
+      <div>
+        <h3>Por que híbrida?</h3>
+        <ul style="margin-top:1rem; gap:0.75rem; display:flex; flex-direction:column;">
+          <li><strong>Dense (semântica):</strong> <code>multilingual-e5-small</code> entende "soco reto médio" ≈ <em>Seiken Chudan Oi Tsuki</em></li>
+          <li><strong>Sparse BM25 (lexical):</strong> Match exato de termos japoneses: <em>Oi Tsuki</em>, <em>Gedan Barai</em>, <em>Ido Geiko</em></li>
+          <li><strong>Fusão RRF (Reciprocal Rank Fusion):</strong> Qdrant faz merge nativo — sem lógica custom, sem latência extra</li>
+          <li><strong>Alpha=0.5 padrão:</strong> Peso igual; ajustável via <code>RAG_HYBRID_ALPHA</code></li>
+        </ul>
+        <div class="card" style="margin-top:1.5rem;">
+          <h4>Query Exemplo</h4>
+          <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.85rem; overflow:auto;"><code><span style="color:#f97316;">// Busca híbrida nativa Qdrant</span>
+<span style="color:#38bdf8;">prefetch</span>: [
+  { <span style="color:#f97316;">query</span>: dense_vec, <span style="color:#f97316;">using</span>: <span style="color:#86efac;">"dense"</span>, <span style="color:#f97316;">limit</span>: 15 },
+  { <span style="color:#f97316;">query</span>: sparse_vec, <span style="color:#f97316;">using</span>: <span style="color:#86efac;">"sparse"</span>, <span style="color:#f97316;">limit</span>: 15 }
+]
+<span style="color:#f97316;">query</span>: { <span style="color:#f97316;">fusion</span>: <span style="color:#86efac;">"RRF"</span> }
+<span style="color:#f97316;">limit</span>: 5, <span style="color:#f97316;">score_threshold</span>: 0.3</code></pre>
+        </div>
+      </div>
+      <div>
+        <h3>Resultado Prático</h3>
+        <div class="card" style="margin-bottom:1rem;">
+          <h4>Consulta: "Como executar Ido Geiko 1?"</h4>
+          <div class="flow" style="margin-top:0.75rem;">
+            <div class="flow-item"><span class="flow-num">1</span><div class="flow-text"><strong>Dense</strong> recupera sequência completa + técnicas componentes (Tsuki, Geri, Uke, Dachi)</div></div>
+            <div class="flow-item"><span class="flow-num">2</span><div class="flow-text"><strong>Sparse</strong> match exato em <em>Ido Geiko Sono Ichi</em>, <em>Zenkutsu Dachi</em>, <em>Mae Geri Keage</em></div></div>
+            <div class="flow-item"><span class="flow-num">3</span><div class="flow-text"><strong>RRF</strong> funde rankings → top-5 contexto coerente para SLM</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Métricas alvo</h4>
+          <ul style="margin-top:0.5rem; display:flex; flex-direction:column; gap:0.4rem; font-size:1rem;">
+            <li><strong>Recall@5</strong> > 0.85 em consultas técnicas (validação com faixas-pretas)</li>
+            <li><strong>Latência p95</strong> < 200ms (Qdrant + FastEmbed CPU)</li>
+            <li><strong>Zero dependência externa</strong> — embeddings rodam local via ONNX Runtime</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Busca Híbrida — Qdrant RRF elimina necessidade de reranker externo</span><span class="slide-num">5 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 6: System Prompt Anti-Alucinação -->
+  <section class="slide" data-slide="6">
+    <h2>System Prompt Rígido — Guardrail de Zero Alucinação</h2>
+    <div class="two-col">
+      <div>
+        <h3>Princípios do Prompt</h3>
+        <ul style="margin-top:1rem; gap:0.75rem; display:flex; flex-direction:column;">
+          <li><strong>Regra de Ouro:</strong> Responder <strong>exclusivamente</strong> com base no contexto RAG</li>
+          <li><strong>Declaração de ausência obrigatória:</strong> Se técnica/regra não está no contexto → <em>"Essa técnica ainda não consta na base oficial homologada."</em></li>
+          <li><strong>Terminologia sagrada:</strong> Romaji exato conforme base; explicação em PT preservando termos JA</li>
+          <li><strong>Proibido:</strong> Deduzir, completar, inventar golpes, variar numeração de Ido Geiko, misturar regras</li>
+          <li><strong>Conflito:</strong> Contexto RAG > conhecimento prévio do modelo</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Estrutura do Prompt (resumida)</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.75rem; line-height:1.5; overflow:auto; height:100%;"><code>Você é um <strong>Instrutor Técnico Oficial de Karatê Kyokushin</strong>.
+
+<strong>REGRAS ABSOLUTAS (ZERO ALUCINAÇÃO):</strong>
+
+1. <strong>BASE EXCLUSIVA</strong>: Responda EXCLUSIVAMENTE com base
+   nos trechos recuperados no contexto do RAG fornecidos abaixo.
+   Não use conhecimento prévio, não complete lacunas, não deduza.
+
+2. <strong>DECLARAÇÃO DE AUSÊNCIA</strong>: Se a técnica, base, regra
+   de deslocamento, kata, kumite ou sequência de Ido Geiko
+   solicitada NÃO estiver presente no contexto recuperado, você
+   DEVE responder explicitamente:
+   > "Essa técnica/regra/sequência ainda não consta na base
+   > oficial homologada."
+
+3. <strong>TERMINOLOGIA OFICIAL</strong>: Mantenha rigorosamente a
+   grafia oficial em japonês (Romaji) conforme cadastrada na base
+   (ex: Seiken Chudan Oi Tsuki, Gedan Barai, Ido Geiko, Kihon,
+   Kata, Kumite). Explique em português preservando os termos
+   técnicos japoneses.
+
+4. <strong>NÃO INVENTE</strong>: Nunca invente nomes de golpes,
+   variações, numerações de Ido Geiko, regras de pontuação
+   de shiai, ou terminologia que não esteja no contexto.
+
+5. <strong>CITAÇÃO IMPLÍCITA</strong>: Baseie cada afirmação técnica
+   no contexto. Se houver conflito entre contexto e conhecimento
+   geral, o contexto prevalece.
+
+<strong>CONTEXTO RECUPERADO (RAG):</strong>
+{context}
+
+<strong>PERGUNTA DO USUÁRIO:</strong>
+{question}
+
+<strong>SUA RESPOSTA (em português, terminologia japonesa preservada):</strong></code></pre>
+      </div>
+    </div>
+    <div class="footer"><span>Prompt injetado em app/slm_client.py — temperature=0.1, top_p=0.9, deterministic seed</span><span class="slide-num">6 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 7: Governança via Google Sheets -->
+  <section class="slide" data-slide="7">
+    <h2>Governança Desacoplada — Google Sheets como Source of Truth</h2>
+    <div class="two-col">
+      <div>
+        <h3>Fluxo de Atualização Anual</h3>
+        <div class="flow">
+          <div class="flow-item"><span class="flow-num">1</span><div class="flow-text"><strong>Instrutores</strong> editam planilha (abas: Techniques, Rules, IdoGeiko) com controles de acesso</div></div>
+          <div class="flow-item"><span class="flow-num">2</span><div class="flow-text"><strong>Coordenador</strong> altera <code>Status</code> → <strong>"Aprovado"</strong> apenas linhas validadas</div></div>
+          <div class="flow-item"><span class="flow-num">3</span><div class="flow-text"><strong>Cron diário</strong> roda <code>sync_sheets.py --mode google-sheets</code></div></div>
+          <div class="flow-item"><span class="flow-num">4</span><div class="flow-text"><strong>ETL</strong> filtra <code>status=="Aprovado"</code>, formata docs, gera embeddings, upsert no Qdrant</div></div>
+          <div class="flow-item"><span class="flow-num">5</span><div class="flow-text"><strong>API</strong> passa a servir novo conhecimento — <strong>zero deploy, zero downtime</strong></div></div>
+        </div>
+      </div>
+      <div>
+        <h3>Mapeamento Configurável (sheet_mapper.py)</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.8rem; overflow:auto;"><code><span style="color:#f97316;">SHEET_MAPPING</span> = {
+  <span style="color:#86efac;">"techniques"</span>: ColumnMap(
+    <span style="color:#f97316;">id_column</span>=<span style="color:#86efac;">"ID"</span>,
+    <span style="color:#f97316;">status_column</span>=<span style="color:#86efac;">"Status"</span>,
+    <span style="color:#f97316;">text_column</span>=<span style="color:#86efac;">"Descricao_Tecnica"</span>,
+    <span style="color:#f97316;">metadata_columns</span>=[
+      <span style="color:#86efac;">"Nome_Japones"</span>, <span style="color:#86efac;">"Categoria"</span>,
+      <span style="color:#86efac;">"Base"</span>, <span style="color:#f97316;">"Nivel"</span>
+    ],
+    <span style="color:#f97316;">category_column</span>=<span style="color:#86efac;">"Categoria"</span>
+  ),
+  <span style="color:#86efac;">"rules"</span>: ColumnMap(...),
+  <span style="color:#86efac;">"idogeiko"</span>: ColumnMap(...),
+}</code></pre>
+        <p class="muted" style="margin-top:1rem;">Ajusta schema da planilha <strong>sem tocar no código</strong> — só edita este dict.</p>
+      </div>
+    </div>
+    <div class="footer"><span>Governança — Instrutores não precisam de acesso a código, DB, ou Docker</span><span class="slide-num">7 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 8: ETL Pipeline -->
+  <section class="slide" data-slide="8">
+    <h2>Pipeline ETL — Modos Dev e Prod</h2>
+    <div class="two-col">
+      <div>
+        <h3>Modo <code>--local-sample</code> (Desenvolvimento)</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.8rem; overflow:auto;"><code><span style="color:#f97316;">$ python -m etl.sync_sheets</span>
+  <span style="color:#f97316;">--mode local-sample</span>
+  <span style="color:#f97316;">--sample-path etl/sample_data.json</span>
+
+<span style="color:#64748b;"># Usa fixture JSON local (8 técnicas, 5 regras, 3 Ido Geiko)</span>
+<span style="color:#64748b;"># Sem credenciais, sem internet, determinístico</span>
+<span style="color:#64748b;"># Ideal para CI/CD, testes, validação de schema</span></code></pre>
+        <h3 style="margin-top:1.5rem;">Modo <code>--google-sheets</code> (Produção)</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.8rem; overflow:auto;"><code><span style="color:#f97316;">$ python -m etl.sync_sheets</span>
+  <span style="color:#f97316;">--mode google-sheets</span>
+  <span style="color:#f97316;">--credentials /app/credentials.json</span>
+  <span style="color:#f97316;">--spreadsheet-id $GOOGLE_SHEETS_ID</span>
+
+<span style="color:#64748b;"># Lê abas configuradas via gspread + Service Account</span>
+<span style="color:#64748b;"># Filtro estrito: apenas status == "Aprovado"</span>
+<span style="color:#64748b;"># Upsert por ID + delete de não-aprovados</span></code></pre>
+      </div>
+      <div>
+        <h3>Reindexação Inteligente</h3>
+        <div class="card" style="margin-bottom:1rem;">
+          <h4>Upsert por ID único</h4>
+          <p><code>doc_id = f"{sheet_name}_{row_id}"</code> — ex: <code>techniques_TEC-001</code></p>
+          <p>Garante idempotência: roda quantas vezes quiser, mesmo resultado.</p>
+        </div>
+        <div class="card" style="margin-bottom:1rem;">
+          <h4>Delete de não-aprovados (TODO)</h4>
+          <p>Scroll filter por <code>source</code> + <code>row_id</code> para remover IDs que perderam status "Aprovado".</p>
+          <p class="muted">Implementação pendente — requer Qdrant scroll com filter.</p>
+        </div>
+        <h3>Estatísticas de Execução</h3>
+        <div class="metrics-grid">
+          <div class="metric"><div class="metric-value">4</div><div class="metric-label">Abas processadas</div></div>
+          <div class="metric"><div class="metric-value">~16</div><div class="metric-label">Linhas totais (sample)</div></div>
+          <div class="metric"><div class="metric-value">8</div><div class="metric-label">Aprovados → upsert</div></div>
+          <div class="metric"><div class="metric-value">< 5s</div><div class="metric-label">Duração típica (CPU)</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>ETL — Roda em cron diário; logs estruturados; idempotente</span><span class="slide-num">8 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 9: API & Segurança -->
+  <section class="slide" data-slide="9">
+    <h2>API FastAPI — Contrato, Segurança, Observabilidade</h2>
+    <div class="two-col">
+      <div>
+        <h3>Endpoints</h3>
+        <div class="card" style="margin-bottom:1rem;">
+          <h4><code>GET /health</code> <span class="badge-secondary">Público</span></h4>
+          <p>Verifica Qdrant (conexão + coleção) + SLM (carregado + arquivo existe). Retorna <code>healthy | degraded | unhealthy</code>.</p>
+        </div>
+        <div class="card">
+          <h4><code>POST /api/v1/chat</code> <span class="badge">X-API-Key</span></h4>
+          <p>Corpo: <code>{message, top_k?, score_threshold?, stream?}</code></p>
+          <p>Resposta: <code>{answer, sources[], model, tokens_used, latency_ms}</code></p>
+        </div>
+      </div>
+      <div>
+        <h3>Segurança & Auditoria</h3>
+        <ul style="margin-top:1rem; gap:0.75rem; display:flex; flex-direction:column;">
+          <li><strong>X-API-Key obrigatório</strong> em todas rotas <code>/api/v1/*</code> (exceto <code>/health</code>)</li>
+          <li><strong>Qdrant isolado</strong> — sem porta exposta no docker-compose (rede interna <code>kyokushin-internal</code>)</li>
+          <li><strong>Credenciais Google</strong> montadas read-only <code>./credentials.json:/app/credentials.json:ro</code></li>
+          <li><strong>Fontes na resposta</strong> — <code>sources[]</code> com <code>id, score, payload, content_preview</code> para auditoria por faixas-pretas</li>
+          <li><strong>Rate limiting / quotas</strong> — preparados para Fase 2 (middleware)</li>
+        </ul>
+        <h3 style="margin-top:1.5rem;">Exemplo de Requisição</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.8rem; overflow:auto;"><code><span style="color:#f97316;">curl -X POST http://localhost:8000/api/v1/chat</span>
+  <span style="color:#f97316;">-H "X-API-Key: dev-secret-change-in-production"</span>
+  <span style="color:#f97316;">-H "Content-Type: application/json"</span>
+  <span style="color:#f97316;">-d '{"message": "Como executar Ido Geiko 1?"}'</span>
+
+<span style="color:#64748b;"># Resposta inclui:</span>
+<span style="color:#64748b;"># - answer: texto do SLM</span>
+<span style="color:#64748b;"># - sources: [{id, score, payload, content_preview}, ...]</span>
+<span style="color:#64748b;"># - tokens_used, latency_ms, model</span></code></pre>
+      </div>
+    </div>
+    <div class="footer"><span>API — OpenAPI em /docs (dev only); CORS configurável</span><span class="slide-num">9 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 10: SLM Local - Qwen2.5-3B -->
+  <section class="slide" data-slide="10">
+    <h2>SLM Local — Qwen2.5-3B-Instruct-Q4_K_M via llama.cpp</h2>
+    <div class="two-col">
+      <div>
+        <h3>Por que este modelo?</h3>
+        <div class="metrics-grid">
+          <div class="metric"><div class="metric-value">2.2 GB</div><div class="metric-label">Tamanho GGUF (Q4_K_M)</div></div>
+          <div class="metric"><div class="metric-value">32K</div><div class="metric-label">Contexto nativo</div></div>
+          <div class="metric"><div class="metric-value">PT/JA</div><div class="metric-label">Multilíngue forte</div></div>
+          <div class="metric"><div class="metric-value">ARM64</div><div class="metric-label">CPU-only otimizado</div></div>
+        </div>
+        <ul style="margin-top:1.5rem; gap:0.75rem; display:flex; flex-direction:column;">
+          <li><strong>Instruction following superior</strong> — segue system prompt rígido (regras numeradas, negações, formatação)</li>
+          <li><strong>Vocabulário japonês nativo</strong> — reconhece <em>Seiken Chudan Oi Tsuki</em>, <em>Gedan Barai</em>, <em>Ido Geiko</em> sem tokenização quebrada</li>
+          <li><strong>Quantização Q4_K_M</strong> — equilíbrio qualidade/tamanho; perda < 2% vs FP16</li>
+          <li><strong>Zero custo API</strong> — roda 100% na VM Oracle (6 GB RAM limit no container)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Configuração (llama-cpp-python)</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.8rem; overflow:auto; margin-bottom:1rem;"><code><span style="color:#f97316;">MODEL_PATH</span>=/models/qwen2.5-3b-instruct-q4_k_m.gguf
+<span style="color:#f97316;">MODEL_N_CTX</span>=4096
+<span style="color:#f97316;">MODEL_N_THREADS</span>=4
+<span style="color:#f97316;">MODEL_N_GPU_LAYERS</span>=0  <span style="color:#64748b;"># CPU-only</span>
+<span style="color:#f97316;">MODEL_TEMPERATURE</span>=0.1  <span style="color:#64748b;"># Determinístico</span>
+<span style="color:#f97316;">MODEL_TOP_P</span>=0.9
+<span style="color:#f97316;">MODEL_MAX_TOKENS</span>=1024</code></pre>
+        <h3>Build Docker (Multi-stage)</h3>
+        <pre style="background:var(--code-bg); padding:1rem; border-radius:var(--radius-sm); font-size:0.8rem; overflow:auto;"><code><span style="color:#f97316;"># Stage 1: Builder</span>
+<span style="color:#f97316;">FROM python:3.11-slim AS builder</span>
+<span style="color:#f97316;">RUN apt-get update && apt-get install -y build-essential cmake</span>
+<span style="color:#f97316;">RUN pip install llama-cpp-python</span>
+<span style="color:#f97316;">RUN curl -L -o /models/model.gguf $MODEL_URL</span>
+
+<span style="color:#f97316;"># Stage 2: Runtime</span>
+<span style="color:#f97316;">FROM python:3.11-slim AS runtime</span>
+<span style="color:#f97316;">COPY --from=builder /models /models</span>
+<span style="color:#f97316;">COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages</span></code></pre>
+      </div>
+    </div>
+    <div class="footer"><span>SLM — Baixado no build (ARG MODEL_URL); seed=42 para determinismo em testes</span><span class="slide-num">10 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 11: Frontend Streamlit -->
+  <section class="slide" data-slide="11">
+    <h2>Frontend Streamlit — Validação Técnica por Faixas-Pretas</h2>
+    <div class="two-col">
+      <div>
+        <h3>Funcionalidades</h3>
+        <ul style="margin-top:1rem; gap:0.75rem; display:flex; flex-direction:column;">
+          <li><strong>Health badge</strong> — Status API/Qdrant/SLM em tempo real (sidebar)</li>
+          <li><strong>Parâmetros RAG ajustáveis</strong> — Top-K (1-20), Score Threshold (0-1)</li>
+          <li><strong>Exemplos clicáveis</strong> — Perguntas frequentes pré-carregadas</li>
+          <li><strong>Métricas de latência</strong> — Total, API, tokens, nº fontes</li>
+          <li><strong>Cards de fontes (auditoria)</strong> — ID, score, categoria, preview 500 chars</li>
+          <li><strong>Resposta formatada</strong> — Box destacado com terminologia preservada</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Exemplo de Uso</h3>
+        <div class="card" style="margin-bottom:1rem;">
+          <h4>Pergunta: "Diferença entre Mae Geri Keage e Kekomi?"</h4>
+          <p style="margin:0.5rem 0; font-size:0.95rem;"><strong>Resposta do SLM</strong> baseada em 2 fontes recuperadas (score 0.91, 0.87)</p>
+        </div>
+        <div class="card">
+          <h4>Fontes Recuperadas (Auditoria)</h4>
+          <div class="flow" style="margin-top:0.5rem;">
+            <div class="flow-item"><span class="flow-num">1</span><div class="flow-text"><strong>techniques_TEC-003</strong> (Tsuki) — Score: 0.91 — <em>Mae Geri Keage: "snap", recolhimento imediato...</em></div></div>
+            <div class="flow-item"><span class="flow-num">2</span><div class="flow-text"><strong>techniques_TEC-005</strong> (Geri) — Score: 0.87 — <em>Yoko Geri Kekomi: "thrust", impacto com sokuto...</em></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Frontend — Porta 8501; consome API via HTTP; headless mode no Docker</span><span class="slide-num">11 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 12: Testes & Qualidade -->
+  <section class="slide" data-slide="12">
+    <h2>Testes (TDD) & Qualidade de Código</h2>
+    <div class="three-col">
+      <div class="card">
+        <h4>test_rag_engine.py</h4>
+        <ul style="margin-top:0.5rem; gap:0.4rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>Inicialização + criação coleção</li>
+          <li>Busca híbrida (prefetch dense+sparse + RRF)</li>
+          <li>Respeito a top_k / score_threshold</li>
+          <li>Conversão para SourceDoc (API)</li>
+          <li>Upsert em batches + embeddings</li>
+          <li>Health check Qdrant</li>
+          <li><strong>Sheet Mapper:</strong> filtro "Aprovado", metadata, listas ;, validação obrigatórios</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>test_etl.py</h4>
+        <ul style="margin-top:0.5rem; gap:0.4rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>Carregamento sample JSON local</li>
+          <li>Processamento de aba (filtro Aprovado)</li>
+          <li>Linhas inválidas → log warning + skip</li>
+          <li>Pipeline completo mockado (RAGEngine)</li>
+          <li>Tratamento de erros gracioso</li>
+          <li>Mapeamento case-insensitive</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>test_api.py</h4>
+        <ul style="margin-top:0.5rem; gap:0.4rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>Health check público (healthy/degraded/unhealthy)</li>
+          <li>Auth X-API-Key (401 sem key, 401 key inválida)</li>
+          <li>Chat endpoint estrutura + parâmetros</li>
+          <li>Validação Pydantic (message 1-2000, top_k 1-20)</li>
+          <li>Sources na resposta (auditoria)</li>
+          <li>Schema ChatRequest/ChatResponse</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem; display:flex; gap:2rem; flex-wrap:wrap;">
+      <div class="card" style="flex:1; min-width:280px;">
+        <h4>Ferramentas de Qualidade</h4>
+        <ul style="margin-top:0.5rem; gap:0.4rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li><strong>pytest + pytest-asyncio + pytest-mock</strong> — testes assíncronos com mocks</li>
+          <li><strong>Pydantic v2</strong> — validação estrita em schemas + config</li>
+          <li><strong>Type hints completos</strong> — mypy ready (strict opcional)</li>
+          <li><strong>Ruff/Black</strong> — formatação + lint (config em pyproject.toml)</li>
+          <li><strong>Docker multi-stage</strong> — build reprodutível ARM64/AMD64</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1; min-width:280px;">
+        <h4>Cobertura Alvo</h4>
+        <ul style="margin-top:0.5rem; gap:0.4rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>Motor RAG (busca, upsert, health) — <strong>≥ 90%</strong></li>
+          <li>ETL (filtro, formatação, pipeline) — <strong>≥ 85%</strong></li>
+          <li>API (auth, endpoints, schemas) — <strong>≥ 90%</strong></li>
+          <li>Sheet Mapper (validação, conversão) — <strong>100%</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>Testes — Rodam em CI (GitHub Actions) + local via pytest tests/ -v</span><span class="slide-num">12 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 13: Roadmap & Fases -->
+  <section class="slide" data-slide="13">
+    <h2>Roadmap — Fases Entregáveis</h2>
+    <div class="three-col">
+      <div class="card" style="border-color:var(--success);">
+        <h4>✅ Fase 1 — Core RAG + API + Streamlit <span class="badge" style="background:#dcfce7;color:#166534;">EM ANDAMENTO</span></h4>
+        <ul style="margin-top:0.75rem; gap:0.5rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>Infra Docker (Qdrant, API, Frontend)</li>
+          <li>Motor RAG híbrido (dense+sparse+RRF)</li>
+          <li>ETL governado (local-sample + google-sheets)</li>
+          <li>SLM local (Qwen2.5-3B GGUF + prompt rígido)</li>
+          <li>API protegida (X-API-Key) + auditoria</li>
+          <li>Streamlit para validação faixas-pretas</li>
+          <li>Testes unitários (pytest + mocks)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:var(--accent);">
+        <h4>🔄 Fase 2 — Voz & Integração <span class="badge" style="background:#ffedd5;color:#9a3412;">PLANEJADA</span></h4>
+        <ul style="margin-top:0.75rem; gap:0.5rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>STT (Whisper.cpp / faster-whisper)</li>
+          <li>TTS (Piper / Coqui / MeloTTS)</li>
+          <li>Filtro fonético Kyokushin (phonetic_filter.py)</li>
+          <li>Integração karatec.org (widget/iframe)</li>
+          <li>App mobile (React Native/Expo) consumindo API</li>
+          <li>Rate limiting, quotas, observabilidade (Prometheus/Grafana)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:var(--focus);">
+        <h4>🔮 Fase 3 — Escala & Inteligência <span class="badge" style="background:#e0f2fe;color:#0369a1;">VISÃO</span></h4>
+        <ul style="margin-top:0.75rem; gap:0.5rem; display:flex; flex-direction:column; font-size:0.95rem;">
+          <li>Reranker cross-encoder (bge-reranker-small)</li>
+          <li>Hybrid search com query expansion</li>
+          <li>Feedback loop (thumbs up/down → reindexação)</li>
+          <li>Multi-tenant (outras federações/estilos)</li>
+          <li>Analytics de consultas (tópicos, gaps na base)</li>
+          <li>Fine-tuning SLM com dados Kyokushin (LoRA/QLoRA)</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <h3>Milestones Imediatos (Próximas 2-3 semanas)</h3>
+      <div class="flow">
+        <div class="flow-item"><span class="flow-num">1</span><div class="flow-text"><strong>Finalizar planilha Google Sheets</strong> (schema abas/colunas homologado com instrutores)</div></div>
+        <div class="flow-item"><span class="flow-num">2</span><div class="flow-text"><strong>Ajustar sheet_mapper.py</strong> para schema final + rodar ETL --google-sheets</div></div>
+        <div class="flow-item"><span class="flow-num">3</span><div class="flow-text"><strong>Validação cega com 3 faixas-pretas</strong> (20 perguntas técnicas; medir precisão + ausência alucinação)</div></div>
+        <div class="flow-item"><span class="flow-num">4</span><div class="flow-text"><strong>Deploy Oracle Cloud</strong> (ARM64, Always Free) + DNS karatec.org/api</div></div>
+      </div>
+    </div>
+    <div class="footer"><span>Roadmap — Fase 1 foco: precisão técnica + governança + custo zero</span><span class="slide-num">13 / 14</span></div>
+  </section>
+
+  <!-- SLIDE 14: Conclusão -->
+  <section class="slide" data-slide="14">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:1.5rem; text-align:left;">
+      <span class="badge" style="background:var(--accent-soft); color:var(--accent);">Resumo Técnico</span>
+      <h1 style="font-size:2.5rem;">Kyokushin RAG Assistant</h1>
+      <p style="font-size:1.25rem; color:var(--fg); max-width:60ch;">
+        RAG híbrido especializado em domínio fechado com <strong>governança desacoplada</strong>, <strong>SLM local custo zero</strong> e <strong>guardrails anti-alucinação</strong> — pronto para validação técnica e deploy em Oracle Cloud Always Free.
+      </p>
+      <div class="kv" style="margin-top:1rem;">
+        <dl><dt>Repo</dt><dd><code>github.com/seu-usuario/kyokushin-rag-assistant</code></dd></dl>
+        <dl><dt>Stack</dt><dd>FastAPI • Qdrant • FastEmbed • llama.cpp • Docker</dd></dl>
+        <dl><dt>Deploy</dt><dd>Oracle Cloud ARM64 (Always Free) • Docker Compose</dd></dl>
+        <dl><dt>Contato</dt><dd>Renan — MBA IA Generativa LLM • Capstone Project</dd></dl>
+      </div>
+      <p class="muted" style="margin-top:1.5rem;">"Precisão técnica não é opcional. É a base do Kyokushin."</p>
+    </div>
+    <div class="footer"><span>Kyokushin RAG Assistant v0.1.0</span><span class="slide-num">14 / 14</span></div>
+  </section>
+</div>
+
+<div class="nav-hint">
+  <kbd>←</kbd> <kbd>→</kbd> Navegar &nbsp;|&nbsp; <kbd>Home</kbd> <kbd>End</kbd> Início/Fim &nbsp;|&nbsp; <kbd>P</kbd> Print/PDF
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+const total = slides.length;
+
+function showSlide(n) {
+  slides.forEach((s, i) => {
+    s.classList.toggle('active', i === n);
+  });
+  current = n;
+  updateNav();
+}
+
+function nextSlide() { showSlide(Math.min(current + 1, total - 1)); }
+function prevSlide() { showSlide(Math.max(current - 1, 0)); }
+
+function updateNav() {
+  document.querySelectorAll('.slide-num').forEach(el => {
+    el.textContent = `${current + 1} / ${total}`;
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  switch (e.key) {
+    case 'ArrowRight': case 'PageDown': case ' ': nextSlide(); break;
+    case 'ArrowLeft': case 'PageUp': prevSlide(); break;
+    case 'Home': showSlide(0); break;
+    case 'End': showSlide(total - 1); break;
+    case 'p': case 'P': window.print(); break;
+  }
+});
+
+// Touch/swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 50) { dx > 0 ? prevSlide() : nextSlide(); }
+});
+
+// Auto-scale to fit viewport
+function autoScale() {
+  const container = document.getElementById('slides');
+  const scale = Math.min(
+    window.innerWidth / 1280,
+    window.innerHeight / 720
+  ) * 0.95;
+  container.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', autoScale);
+autoScale();
+</script>
+</body>
+</html>

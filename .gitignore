@@ -1,0 +1,57 @@
+# ===========================================
+# Kyokushin RAG Assistant — .gitignore
+# ===========================================
+
+# Ambiente e segredos
+.env
+.env.local
+.env.production
+credentials.json
+*.key
+*.pem
+
+# Modelo GGUF (grande, não versionar)
+models/*.gguf
+models/*.bin
+
+# Qdrant storage (dados locais)
+qdrant_storage/
+qdrant_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Build / Dist
+dist/
+build/
+*.egg-info/
+*.whl
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker-compose.override.yml
+
+# Testes temporários
+.tmp/
+tmp/
