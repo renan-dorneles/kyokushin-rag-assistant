@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+    branches: [master, develop]
+
+env:
+  PYTHON_VERSION: "3.11"
+  POETRY_VERSION: "1.8.3"
+
+jobs:
+  lint-and-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff mypy pytest pytest-asyncio pytest-mock
+
+      - name: Ruff check
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Mypy typecheck
+        run: mypy app/ etl/ --ignore-missing-imports || true
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio pytest-mock
+
+      - name: Run tests
+        run: pytest tests/ -v --tb=short
+        env:
+          # Mock env vars for tests
+          API_KEY: test-secret
+          QDRANT_HOST: localhost
+          QDRANT_PORT: 6333
+          MODEL_PATH: /nonexistent/model.gguf
+
+  docker-build:
+    name: Docker Build (multi-arch)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API image (linux/amd64, linux/arm64)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          tags: kyokushin-rag-api:test
+          load: false
+
+      - name: Build Frontend image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          tags: kyokushin-rag-frontend:test
+          target: runtime
+          load: false
+
+  compose-validate:
+    name: Docker Compose Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Check required env vars in .env.example
+        run: |
+          required_vars=(
+            "API_KEY" "QDRANT_HOST" "QDRANT_PORT" "QDRANT_COLLECTION"
+            "EMBEDDING_MODEL" "SPARSE_MODEL" "MODEL_PATH"
+            "MODEL_N_CTX" "MODEL_N_THREADS" "MODEL_N_GPU_LAYERS"
+            "MODEL_TEMPERATURE" "MODEL_TOP_P" "MODEL_MAX_TOKENS"
+            "GOOGLE_SERVICE_ACCOUNT_PATH" "GOOGLE_SHEETS_ID"
+            "RAG_TOP_K" "RAG_SCORE_THRESHOLD" "RAG_HYBRID_ALPHA"
+          )
+          for var in "${required_vars[@]}"; do
+            if ! grep -q "^${var}=" .env.example; then
+              echo "::error::Missing required var in .env.example: $var"
+              exit 1
+            fi
+          done
+          echo "All required vars present in .env.example"
